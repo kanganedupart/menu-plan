@@ -445,7 +445,7 @@ const VIEW_LS=LS+'_view_start'; // 날짜 보기 위치는 공유하지 않고 �
 const BACKUP_LS=LS+'_backups';  // 저장/동기화 사고 복구용 로컬 백업
 const PENDING_LS=LS+'_pending_shared'; // Firebase 저장 확인 전인 로컬 변경 보호
 const PLAN_LOGIC_VER=15;   // 식단 채우기 로직 버전 — 올리면 기존 자동식단을 새로 채움 (6/15 실제식단 반영)
-const APP_BUILD='20261219_student_likes_v1'; // 배포 캐시/구버전 확인용
+const APP_BUILD='20261222_likes_firebase'; // 배포 캐시/구버전 확인용
 const ALLOW_EMPTY_REMOTE_LOCAL_IMPORT=false; // 운영 중 Firebase가 비었을 때 오래된 로컬 데이터를 자동 업로드하지 않음
 const CLIENT_LS=LS+'_client_id';
 let CLIENT_ID=localStorage.getItem(CLIENT_LS);if(!CLIENT_ID){CLIENT_ID='c'+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem(CLIENT_LS,CLIENT_ID)}catch(e){}}
@@ -4955,6 +4955,6 @@ body.bareun-settings-mode .topin .food-tool{display:none!important}
 })();
 </script>
 <script src="./menu-sync-diagnostics.js"></script>
-<script src="bareun-student-likes.js?v=20261219-1"></script>
+<script src="bareun-student-likes.js?v=20261222-firebase"></script>
 </body>
 </html>

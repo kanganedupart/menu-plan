@@ -1,7 +1,7 @@
 /* Student survey bridge. Read-only to menu state: no Firebase or save mutations. */
 (function(){
  'use strict';
- const ORIGIN='https://bareun-meal-likes.angie02080925.chatgpt.site';
+ const ORIGIN='https://bareun-meal-likes.web.app';
  const status=new Map(),flights=new Set();let scheduled=false;
  const style=document.createElement('style');style.textContent='.student-results-link{color:#e34250!important;font-size:20px!important;text-decoration:none;padding:5px 12px 5px 4px;border-right:1px solid #e1e7e6;margin-right:5px;line-height:1}.student-publish{border:1px solid #ccd6e3;background:white;color:#476484;border-radius:7px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;margin-left:7px}.student-publish.published{background:#2863a1;color:white;border-color:#2863a1}.student-publish:disabled{opacity:.5;cursor:default}';document.head.appendChild(style);
  function current(ws){try{return typeof S!=='undefined'&&S.confirmed&&S.confirmed[ws]}catch{return null}}
