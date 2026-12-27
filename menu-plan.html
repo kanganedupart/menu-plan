@@ -445,7 +445,7 @@ const VIEW_LS=LS+'_view_start'; // 날짜 보기 위치는 공유하지 않고 �
 const BACKUP_LS=LS+'_backups';  // 저장/동기화 사고 복구용 로컬 백업
 const PENDING_LS=LS+'_pending_shared'; // Firebase 저장 확인 전인 로컬 변경 보호
 const PLAN_LOGIC_VER=15;   // 식단 채우기 로직 버전 — 올리면 기존 자동식단을 새로 채움 (6/15 실제식단 반영)
-const APP_BUILD='20261222_likes_firebase'; // 배포 캐시/구버전 확인용
+const APP_BUILD='20261228_chef_combo_badges'; // 배포 캐시/구버전 확인용
 const ALLOW_EMPTY_REMOTE_LOCAL_IMPORT=false; // 운영 중 Firebase가 비었을 때 오래된 로컬 데이터를 자동 업로드하지 않음
 const CLIENT_LS=LS+'_client_id';
 let CLIENT_ID=localStorage.getItem(CLIENT_LS);if(!CLIENT_ID){CLIENT_ID='c'+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem(CLIENT_LS,CLIENT_ID)}catch(e){}}
@@ -2266,7 +2266,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 /* ===== 편집 시트 (빨간 칸 누르면 여기 하나로) ===== */
 let cur=null;       // {date,meal}
 let findSlot='메인';
-let algEditIdx=-1;   // 현재 알레르기 편집 중인 항목 index
+let algEditIdx=-1;   // 현재 알러지 편집 중인 항목 index
 /* ===== 자리 바꾸기 (집고 놓기) ===== */
 let swapFrom=null;  // {date,meal}
 function pickSwap(date,meal){
@@ -2462,9 +2462,9 @@ function drawSheet(){
     });
     h+='</div>';
   }
-  // ===== 조식: 여러 개 한 번에 수동 입력 (알레르기 자동 매칭) =====
+  // ===== 조식: 여러 개 한 번에 수동 입력 (알러지 자동 매칭) =====
   if(meal==='조식'){
-    h+='<div class="bfman"><div class="bfman-lab">한 번에 적기 <span class="bfman-hint">(한 줄에 하나, 적용하면 알레르기 자동)</span></div>'
+    h+='<div class="bfman"><div class="bfman-lab">한 번에 적기 <span class="bfman-hint">(한 줄에 하나, 적용하면 알러지 자동)</span></div>'
       +'<textarea id="bfText" class="bfman-ta" placeholder="예)&#10;계란찜&#10;시금치나물&#10;요구르트"></textarea>'
       +'<button class="bfman-btn" onclick="applyBfText()">적용</button></div>';
   }
@@ -2490,7 +2490,7 @@ function drawSheet(){
       +'<button class="mini'+(opened?' on':'')+'" onclick="toggleReplace('+i+')">교체</button>'
       +'<button class="mini" onclick="removeItem('+i+')">빼기</button>'
       +'</span></div>';
-    // 분류 편집: 자리 + 재료 + 알레르기
+    // 분류 편집: 자리 + 재료 + 알러지
     if(algEditIdx===i){
       h+='<div class="algedit">';
       h+='<div class="alglab">구분</div><div class="algrow">';
@@ -2509,7 +2509,7 @@ function drawSheet(){
         h+='</div>';
       }
       // 주재료는 프로그램이 자동 관리(재료중복 판정용) — 조리장 화면엔 안 보임
-      h+='<div class="alglab">알레르기</div><div class="algrow">';
+      h+='<div class="alglab">알러지</div><div class="algrow">';
       for(let num=1;num<=19;num++){
         const on=String(a).split('.').includes(String(num));
         h+='<button class="algchip'+(on?' on':'')+'" onclick="toggleAlg('+i+','+num+')">'+num+' '+ALG[num]+'</button>';
@@ -2533,7 +2533,7 @@ function drawSheet(){
   h+='<div id="findNew"></div>';
   if(cur.stock){
     // 보관함 새 한 상 만들기 모드 — 통째 교체 없이 저장 버튼
-    h+='<div class="savebar"><div class="savehint">메뉴를 다 담았으면 저장하세요. 알레르기·재료는 자동으로 붙어요.</div>'
+    h+='<div class="savebar"><div class="savehint">메뉴를 다 담았으면 저장하세요. 알러지·재료는 자동으로 붙어요.</div>'
       +'<button class="savebtn" onclick="saveStock()">보관함에 저장</button></div>';
     document.getElementById('shBody').innerHTML=h;
     const fi=document.getElementById('findIn');if(fi&&window._fq){fi.value=window._fq}drawFind();
@@ -2707,7 +2707,7 @@ function guessNew(name,fallbackSlot){
   if(!notspicy&&['매운','매콤','불닭','고추장','짬뽕','마라','청양','칠리','떡볶이','제육','낙지','쭈꾸','닭갈비','육개장','부대','마파','얼큰','김치찌개'].some(k=>name.includes(k)))taste='매움';
   else if(['튀김','까스','가스','강정','너겟','탕수','크로켓','부침','튀','후라이','프라이','핫도그','크림','치즈','버터','마요','피자','까르보','로제','함박'].some(k=>name.includes(k)))taste='기름';
   else if(['간장','조림','데리야끼','불고기','갈비','짜장','된장','구이','볶음'].some(k=>name.includes(k)))taste='간장';
-  // 알레르기 추측 (재료 기반 최소)
+  // 알러지 추측 (재료 기반 최소)
   const algGuess=[];
   if(name.includes('새우'))algGuess.push(9);
   if(/(돼지|돈|제육|삼겹|햄|소시지|소세지|스팸|베이컨)/.test(name))algGuess.push(10);
@@ -2745,7 +2745,7 @@ function doReplace(i,name,isNew){
   replaceIdx=-1;window._rq='';
   lastAct={snap,date:cur.date,meal:cur.meal};save();
   toast((old?old.n:'')+' → '+name+' (자동 분류했어요, 확인해 주세요)',true);
-  if(isNew)algEditIdx=i;   // 신메뉴면 분류·알레르기 패널 자동 펼침
+  if(isNew)algEditIdx=i;   // 신메뉴면 분류·알러지 패널 자동 펼침
   drawSheet();render();
 }
 /* 대표메뉴로 과거 끼니 통째 찾기 — 최근·안 겹치는 순 5개 */
@@ -3000,7 +3000,7 @@ function addItem(name){const snap=snapshot();
   if(mealHasItem(cur.date,cur.meal,name)){toast('이미 들어간 메뉴예요',false);return}
   S.plan[cur.date][cur.meal].items.push({n:name});window._fq='';algEditIdx=-1;
   lastAct={snap,date:cur.date,meal:cur.meal};save();drawSheet();markDirty()}
-/* 조식 수동 입력: 여러 줄을 메뉴로 추가, 없는 건 알레르기 1차 자동 매칭 */
+/* 조식 수동 입력: 여러 줄을 메뉴로 추가, 없는 건 알러지 1차 자동 매칭 */
 function applyBfText(){
   const ta=document.getElementById('bfText');if(!ta)return;
   const lines=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -3009,7 +3009,7 @@ function applyBfText(){
   const items=S.plan[cur.date][cur.meal].items;
   let added=0;
   lines.forEach(name=>{
-    if(!MENU[name]){                       // 없는 메뉴면 등록 + 알레르기/구분/맛 자동 추측
+    if(!MENU[name]){                       // 없는 메뉴면 등록 + 알러지/구분/맛 자동 추측
       const g=guessNew(name,'반찬');
       MENU[name]={name,slot:g.slot,alg:g.alg,cnt:0,ing:g.ing,taste:g.taste,mainIng:g.mainIng||'',tier:'B',flag:false};
       S.fix=S.fix||{};S.fix[name]=Object.assign(S.fix[name]||{},{slot:g.slot,ing:g.ing,taste:g.taste,alg:g.alg});
@@ -3018,7 +3018,7 @@ function applyBfText(){
   });
   ta.value='';
   lastAct={snap,date:cur.date,meal:cur.meal};save();
-  toast(added+'개 넣었어요 (알레르기 자동 매칭 — 카드 눌러 확인·수정)',true);
+  toast(added+'개 넣었어요 (알러지 자동 매칭 — 카드 눌러 확인·수정)',true);
   drawSheet();markDirty();
 }
 function addNew(name){
@@ -3031,7 +3031,7 @@ function addNew(name){
   }
   const items=S.plan[cur.date][cur.meal].items;
   items.push({n:name});dedupeMeal(cur.date,cur.meal);window._fq='';
-  algEditIdx=items.length-1;   // 분류·알레르기 패널 자동 펼침
+  algEditIdx=items.length-1;   // 분류·알러지 패널 자동 펼침
   lastAct={snap,date:cur.date,meal:cur.meal};save();
   toast('‘'+name+'’ 새 메뉴를 넣었어요 (자동 분류했어요, 확인해 주세요)',true);
   drawSheet();markDirty();
@@ -4956,5 +4956,6 @@ body.bareun-settings-mode .topin .food-tool{display:none!important}
 </script>
 <script src="./menu-sync-diagnostics.js"></script>
 <script src="bareun-student-likes.js?v=20261222-firebase"></script>
+<script src="bareun-chef-combo-rating.js?v=20261228"></script>
 </body>
 </html>
