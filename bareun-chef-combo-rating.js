@@ -27,7 +27,7 @@
  function knownSlot(n){try{const manual=typeof userSlotOfName==='function'?userSlotOfName(n):'';if(manual)return manual;if(typeof MENU!=='undefined'&&MENU[n])return slotOf(n);if(['흰밥','쌀밥','김치','후식'].includes(n))return n==='후식'?'후식':'기본';return '';}catch{return '';}}
  function observe(){observer.observe(document.getElementById('weeks'),{childList:true,subtree:true});const sheet=document.getElementById('shBody');if(sheet)observer.observe(sheet,{childList:true,subtree:true});}
  function draw(){
-  queued=false;if(!observer)return;observer.disconnect();
+  queued=false;if(!observer)return;index=buildIndex(sourceRows,sourceCounts,knownSlot,new Date(Date.now()+32400000).toISOString().slice(0,10));observer.disconnect();
   try{
    const cards=[...document.querySelectorAll('#weeks .cell[data-date][data-meal]'),...document.querySelectorAll('#shBody .alt2')];
    for(const card of cards){
@@ -42,8 +42,8 @@
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(draw);}
  async function refresh(force=false){
   if(document.hidden||flight||(!force&&Date.now()-lastFetch<60000))return;flight=true;lastFetch=Date.now();
-  try{const responses=await Promise.all([fetch(API,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)}),fetch(COUNTS,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)})]);if(responses.some(r=>!r.ok))throw Error('connection');const [result,counts]=await Promise.all(responses.map(r=>r.json()));sourceRows=result.rows||[];sourceCounts=counts||{};index=buildIndex(sourceRows,sourceCounts,knownSlot,new Date(Date.now()+32400000).toISOString().slice(0,10));schedule();}catch{index=new Map();schedule();}finally{flight=false;}
+  try{const responses=await Promise.all([fetch(API,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)}),fetch(COUNTS,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)})]);if(responses.some(r=>!r.ok))throw Error('connection');const [result,counts]=await Promise.all(responses.map(r=>r.json()));sourceRows=result.rows||[];sourceCounts=counts||{};index=buildIndex(sourceRows,sourceCounts,knownSlot,new Date(Date.now()+32400000).toISOString().slice(0,10));schedule();}catch{sourceRows=[];sourceCounts={};index=new Map();schedule();}finally{flight=false;}
  }
- function start(){if(!document.getElementById('weeks'))return;observer=new MutationObserver(schedule);observe();refresh(true);setInterval(()=>refresh(),60000);window.addEventListener('focus',()=>refresh());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});window.addEventListener('online',()=>refresh(true));window.addEventListener('offline',()=>{index=new Map();schedule()});}
+ function start(){if(!document.getElementById('weeks'))return;observer=new MutationObserver(schedule);observe();refresh(true);setInterval(()=>refresh(),60000);window.addEventListener('focus',()=>refresh());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});window.addEventListener('online',()=>refresh(true));window.addEventListener('offline',()=>{sourceRows=[];sourceCounts={};index=new Map();schedule()});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })(globalThis);
