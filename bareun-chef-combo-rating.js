@@ -23,7 +23,7 @@
  const API='https://bareun-meal-likes.web.app/api/staff/results?all=1';
  const COUNTS='https://menu-plan-f01f7-default-rtdb.firebaseio.com/menuplan/_order/cost_v2/settings.json?'+new URLSearchParams({orderBy:JSON.stringify('$key'),startAt:JSON.stringify('people__'),endAt:JSON.stringify('people__\uf8ff')});
  let index=new Map(),sourceRows=[],sourceCounts={},flight=false,lastFetch=0,queued=false,observer=null;
- const style=document.createElement('style');style.textContent='.chef-combo-rating{display:table;margin:4px 0 0 auto;padding:1px 5px;border-radius:5px;font-size:10px;font-weight:500;line-height:1.5;white-space:nowrap;background:#f2f4f7;color:#637084;pointer-events:none}.chef-combo-rating[data-rating="인기"]{background:#fff0f0;color:#c2474e}.chef-combo-rating[data-rating="점검"]{background:#eef3fa;color:#426c9e}@media print{.chef-combo-rating{display:none!important}}';document.head.appendChild(style);
+ const style=document.createElement('style');style.textContent='.chef-combo-rating{display:table;margin:4px 0 0 auto;padding:1px 5px;border-radius:5px;font-size:10px;font-weight:500;line-height:1.5;white-space:nowrap;background:#f2f4f7;color:#637084;pointer-events:none}.chef-combo-rating[data-rating="인기"]{background:#fff7e5;color:#8a6825}.chef-combo-rating[data-rating="보통"]{background:#eef3fa;color:#426c9e}@media print{.chef-combo-rating{display:none!important}}';document.head.appendChild(style);
  function knownSlot(n){try{const manual=typeof userSlotOfName==='function'?userSlotOfName(n):'';if(manual)return manual;if(typeof MENU!=='undefined'&&MENU[n])return slotOf(n);if(['흰밥','쌀밥','김치','후식'].includes(n))return n==='후식'?'후식':'기본';return '';}catch{return '';}}
  function observe(){observer.observe(document.getElementById('weeks'),{childList:true,subtree:true});const sheet=document.getElementById('shBody');if(sheet)observer.observe(sheet,{childList:true,subtree:true});}
  function draw(){
@@ -35,7 +35,7 @@
     const names=card.matches('.cell')?[...card.querySelectorAll(':scope > .mn,:scope > .it')].map(e=>e.textContent.trim()):[...card.querySelectorAll('.altl')].map(e=>e.textContent.trim());
     const rating=index.get(signature(names,knownSlot));
     if(!rating){old?.remove();continue;}
-    const badge=old||document.createElement('span');badge.className='chef-combo-rating';badge.dataset.rating=rating.label;badge.textContent=rating.label;badge.title='조리장 참고 · 이전 조합 평균 좋아요율 '+(Math.round(rating.rate*10)/10)+'%';badge.setAttribute('aria-label',badge.title);if(!old)card.appendChild(badge);
+    const badge=old||document.createElement('span');badge.className='chef-combo-rating';badge.dataset.rating=rating.label;badge.textContent=rating.label==='인기'?'★ 인기':rating.label;badge.title='조리장 참고 · 이전 조합 평균 좋아요율 '+(Math.round(rating.rate*10)/10)+'%';badge.setAttribute('aria-label',badge.title);if(!old)card.appendChild(badge);
    }
   }finally{observe();}
  }
