@@ -445,7 +445,7 @@ const VIEW_LS=LS+'_view_start'; // 날짜 보기 위치는 공유하지 않고 �
 const BACKUP_LS=LS+'_backups';  // 저장/동기화 사고 복구용 로컬 백업
 const PENDING_LS=LS+'_pending_shared'; // Firebase 저장 확인 전인 로컬 변경 보호
 const PLAN_LOGIC_VER=15;   // 식단 채우기 로직 버전 — 올리면 기존 자동식단을 새로 채움 (6/15 실제식단 반영)
-const APP_BUILD='20261228_chef_combo_badges_c'; // 배포 캐시/구버전 확인용
+const APP_BUILD='20270101_fixed_category_guard'; // 배포 캐시/구버전 확인용
 const ALLOW_EMPTY_REMOTE_LOCAL_IMPORT=false; // 운영 중 Firebase가 비었을 때 오래된 로컬 데이터를 자동 업로드하지 않음
 const CLIENT_LS=LS+'_client_id';
 let CLIENT_ID=localStorage.getItem(CLIENT_LS);if(!CLIENT_ID){CLIENT_ID='c'+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem(CLIENT_LS,CLIENT_ID)}catch(e){}}
@@ -2904,8 +2904,15 @@ let _findT=null,_mealT=null,_lastFindQ=null,_lastMealQ=null;  // 검색 디바�
 let _boardDirty=false;                 // 모달 작업으로 식단판이 바뀜 → 닫을 때 한 번만 render
 function markDirty(){_boardDirty=true} // 모달 안에서는 render 대신 이걸 부른다
 function toggleAlgEdit(i){algEditIdx=(algEditIdx===i?-1:i);drawSheet()}
+function allowMenuSlotChange(name){
+  const fixed=CORE_MENU_FIX[name];
+  if(!fixed)return true;
+  toast(name+'은 '+fixed.slot+' 분류로 고정되어 있습니다.');
+  return false;
+}
 function setItemSlot(i,label){
   const it=S.plan[cur.date][cur.meal].items[i];if(!it)return;
+  if(!allowMenuSlotChange(it.n))return;
   const real=normSlot(label);
   if(!MENU[it.n])MENU[it.n]={name:it.n,slot:real,alg:'',cnt:0,ing:'기타',taste:'담백',tier:'B',flag:false};
   else MENU[it.n].slot=real;
@@ -3252,6 +3259,7 @@ function renderQuiz(){
   opts.forEach(([lab,fn])=>{const b=document.createElement('button');b.textContent=lab;b.onclick=fn;bw.appendChild(b)});
 }
 function quizAns(name,field,val){
+  if(field==='slot'&&!allowMenuSlotChange(name))return;
   const f=S.fix[name]=S.fix[name]||{};f[field]=val;
   if(field==='slot')f.slotUser=1;
   if(MENU[name])MENU[name][field]=val;
